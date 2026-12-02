@@ -18,3 +18,7 @@ model Workout {
   name     String
   videoUrl String @default("")
 }
+model FitnessTip {
+  id   Int    @id @default(autoincrement())
+  text String
+}
