@@ -12,7 +12,7 @@ export const errorHandler = (
     error.code === "P2025"
   ) {
     res.status(404).json({
-      message: "Workout not found"
+      message: "Record not found"
     });
     return;
   }
