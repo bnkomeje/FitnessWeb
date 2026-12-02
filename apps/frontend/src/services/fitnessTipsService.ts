@@ -1,4 +1,3 @@
-
 import type { FitnessTip } from '../types/FitnessTip'
 import {
   getFitnessTips,
@@ -23,27 +22,27 @@ export function validateFitnessTip(input: string): string {
 /**
  * Gets all fitness tips
  */
-export function loadFitnessTips(): FitnessTip[] {
+export async function loadFitnessTips(): Promise<FitnessTip[]> {
   return getFitnessTips()
 }
 
 /**
  * Adds a valid fitness tip
  */
-export function createFitnessTip(text: string): FitnessTip {
+export async function createFitnessTip(text: string): Promise<FitnessTip> {
   return addFitnessTip(validateFitnessTip(text))
 }
 
 /**
  * Updates a fitness tip
  */
-export function editFitnessTip(id: number, text: string): void {
-  updateFitnessTip(id, validateFitnessTip(text))
+export async function editFitnessTip(id: number, text: string): Promise<void> {
+  await updateFitnessTip(id, validateFitnessTip(text))
 }
 
 /**
  * Removes a fitness tip
  */
-export function removeFitnessTip(id: number): void {
-  deleteFitnessTip(id)
+export async function removeFitnessTip(id: number): Promise<void> {
+  await deleteFitnessTip(id)
 }
