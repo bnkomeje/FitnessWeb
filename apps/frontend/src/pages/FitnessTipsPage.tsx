@@ -36,14 +36,8 @@ function FitnessTipsPage({
   }
 
   const handleEditTip = async (id: number, text: string) => {
-    try {
-      await updateTip(id, text)
-    } catch (error) {
-      if (error instanceof Error) {
-        alert(error.message)
-      }
-    }
-  }
+  await updateTip(id, text)
+}
 
   const handleDeleteTip = async (id: number) => {
     try {

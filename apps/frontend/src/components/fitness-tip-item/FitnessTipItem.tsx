@@ -4,7 +4,7 @@ import { useState } from 'react'
 type FitnessTipItemProps = {
   tip: string
   onRemove: () => void
-  onEdit: (text: string) => void
+  onEdit: (text: string) => Promise<void>
 }
 
 /**
@@ -14,16 +14,16 @@ function FitnessTipItem({ tip, onRemove, onEdit }: FitnessTipItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editedText, setEditedText] = useState(tip)
 
-  const saveTip = () => {
-    try {
-      onEdit(editedText)
-      setIsEditing(false)
-    } catch (error) {
-      if (error instanceof Error) {
-        alert(error.message)
-      }
+  const saveTip = async () => {
+  try {
+    await onEdit(editedText)
+    setIsEditing(false)
+  } catch (error) {
+    if (error instanceof Error) {
+      alert(error.message)
     }
   }
+}
 
   return (
     <li>
