@@ -4,11 +4,6 @@ import { useSearch } from '../hooks/useSearch'
 import { useWorkouts } from '../hooks/useWorkouts'
 import * as WorkoutService from '../services/workoutService'
 
-/**
- * SearchPage uses useSearch for input and debounce.
- * useWorkouts supplies the shared workout data.
- * workoutService handles the search business logic.
- */
 function SearchPage() {
   const {
     searchValue,
@@ -20,11 +15,15 @@ function SearchPage() {
 
   const {
     workouts,
+    loading,
     error: workoutError
   } = useWorkouts()
 
   const filteredWorkouts = useMemo(() => {
-    return WorkoutService.searchWorkouts(searchTerm)
+    return WorkoutService.searchWorkouts(
+      searchTerm,
+      workouts
+    )
   }, [searchTerm, workouts])
 
   return (
@@ -55,16 +54,24 @@ function SearchPage() {
         <p role="alert">{workoutError}</p>
       )}
 
-      <p>Workouts found: {filteredWorkouts.length}</p>
-
-      {filteredWorkouts.length > 0 ? (
-        filteredWorkouts.map(workout => (
-          <p key={workout.id}>
-            🏋️ {workout.name}
-          </p>
-        ))
+      {loading ? (
+        <p>Loading workouts...</p>
       ) : (
-        <p>No workouts found.</p>
+        <>
+          <p>
+            Workouts found: {filteredWorkouts.length}
+          </p>
+
+          {filteredWorkouts.length > 0 ? (
+            filteredWorkouts.map(workout => (
+              <p key={workout.id}>
+                🏋️ {workout.name}
+              </p>
+            ))
+          ) : (
+            <p>No workouts found.</p>
+          )}
+        </>
       )}
     </main>
   )

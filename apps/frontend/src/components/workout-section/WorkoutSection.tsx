@@ -8,22 +8,51 @@ type WorkoutSectionProps = {
   setCompletedWorkouts: Dispatch<SetStateAction<number>>
 }
 
-/**
- * WorkoutSection displays the workout list and videos.
- * It uses useWorkouts to remove workouts through
- * the service and repository.
- */
 function WorkoutSection({
   workouts,
   setCompletedWorkouts
 }: WorkoutSectionProps) {
 
-  const { removeWorkout } = useWorkouts()
+  const {
+    removeWorkout,
+    renameWorkout,
+    error
+  } = useWorkouts()
 
+  // Complete a workout
   function completeWorkout() {
     setCompletedWorkouts(total => total + 1)
   }
 
+  // Update a workout name
+  async function handleEdit(
+    id: number,
+    currentName: string
+  ) {
+    const newName = window.prompt(
+      'Enter the new workout name:',
+      currentName
+    )
+
+    if (newName === null || !newName.trim()) {
+      return
+    }
+
+    await renameWorkout(id, newName)
+  }
+
+  // Delete a workout
+  async function handleDelete(id: number) {
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this workout?'
+    )
+
+    if (confirmed) {
+      await removeWorkout(id)
+    }
+  }
+
+  // Convert YouTube URL to an embed URL
   function getYouTubeEmbedUrl(videoUrl: string): string {
     if (!videoUrl) {
       return ''
@@ -39,16 +68,18 @@ function WorkoutSection({
       ) {
         videoId = url.pathname.slice(1)
       } else if (
-        url.pathname.startsWith('/shorts/') ||
-        url.pathname.startsWith('/embed/')
-      ) {
-        videoId = url.pathname.split('/')[2] ?? ''
-      } else if (
         url.hostname === 'youtube.com' ||
         url.hostname === 'www.youtube.com' ||
         url.hostname === 'm.youtube.com'
       ) {
-        videoId = url.searchParams.get('v') ?? ''
+        if (
+          url.pathname.startsWith('/shorts/') ||
+          url.pathname.startsWith('/embed/')
+        ) {
+          videoId = url.pathname.split('/')[2] ?? ''
+        } else {
+          videoId = url.searchParams.get('v') ?? ''
+        }
       }
 
       return videoId
@@ -62,6 +93,10 @@ function WorkoutSection({
   return (
     <section className="workout-section">
       <h2>Your Workouts</h2>
+
+      {error && (
+        <p role="alert">{error}</p>
+      )}
 
       <p>Choose from your available workouts.</p>
 
@@ -88,6 +123,7 @@ function WorkoutSection({
 
                 <td>
                   <div className="workout-actions">
+
                     <button
                       type="button"
                       onClick={completeWorkout}
@@ -97,14 +133,37 @@ function WorkoutSection({
 
                     <button
                       type="button"
-                      onClick={() => removeWorkout(workout.id)}
+                      onClick={() =>
+                        handleEdit(
+                          workout.id,
+                          workout.name
+                        )
+                      }
+                    >
+                      ✏️ Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleDelete(workout.id)
+                      }
                     >
                       🗑️ Remove
                     </button>
+
                   </div>
                 </td>
               </tr>
             ))}
+
+            {workouts.length === 0 && (
+              <tr>
+                <td colSpan={3}>
+                  No workouts available.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

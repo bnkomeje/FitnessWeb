@@ -2,8 +2,8 @@
 import * as WorkoutRepo from '../repositories/workoutRepo'
 import type { Workout } from '../types/Workout'
 
-export function fetchWorkouts(): Workout[] {
-  return WorkoutRepo.fetchWorkouts()
+export async function fetchWorkouts(): Promise<Workout[]> {
+  return await WorkoutRepo.fetchWorkouts()
 }
 
 export function subscribe(
@@ -12,25 +12,17 @@ export function subscribe(
   return WorkoutRepo.subscribe(listener)
 }
 
-export function addWorkout(
+export async function addWorkout(
   name: string,
   videoUrl: string
-): boolean {
+): Promise<boolean> {
   const cleanedName = name.trim()
 
   if (!cleanedName) {
     return false
   }
 
-  const workouts = WorkoutRepo.fetchWorkouts()
-
-  const id = Math.max(
-    0,
-    ...workouts.map(workout => workout.id)
-  ) + 1
-
-  WorkoutRepo.createWorkout({
-    id,
+  await WorkoutRepo.createWorkout({
     name: cleanedName,
     videoUrl: videoUrl.trim()
   })
@@ -38,27 +30,29 @@ export function addWorkout(
   return true
 }
 
-export function removeWorkout(id: number): void {
-  WorkoutRepo.deleteWorkout(id)
+export async function removeWorkout(
+  id: number
+): Promise<void> {
+  await WorkoutRepo.deleteWorkout(id)
 }
 
-export function renameWorkout(
+export async function renameWorkout(
   id: number,
   name: string
-): boolean {
+): Promise<boolean> {
   const cleanedName = name.trim()
 
   if (!cleanedName) {
     return false
   }
 
-  const workout = WorkoutRepo.getWorkoutById(id)
+  const workout = await WorkoutRepo.getWorkoutById(id)
 
   if (!workout) {
     return false
   }
 
-  WorkoutRepo.updateWorkout({
+  await WorkoutRepo.updateWorkout({
     ...workout,
     name: cleanedName
   })
@@ -67,11 +61,12 @@ export function renameWorkout(
 }
 
 export function searchWorkouts(
-  term: string
+  term: string,
+  workouts: Workout[]
 ): Workout[] {
   const searchTerm = term.trim().toLowerCase()
 
-  return WorkoutRepo.fetchWorkouts().filter(workout =>
+  return workouts.filter(workout =>
     workout.name.toLowerCase().includes(searchTerm)
   )
 }
