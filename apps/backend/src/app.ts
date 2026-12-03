@@ -5,6 +5,8 @@ import cors from "cors";
 import morgan from "morgan";
 import workoutRoutes from "./api/v1/routes/workoutRoutes";
 import { errorHandler } from "./api/v1/middleware/errorHandler";
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./docs/swagger";
 
 const app = express();
 
@@ -35,6 +37,12 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/workouts", workoutRoutes);
+
+app.use(
+  "/api-docs",
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerSpec)
+);
 
 // Error handling middleware
 app.use(errorHandler);
