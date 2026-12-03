@@ -3,69 +3,78 @@ import { useEffect, useState } from 'react'
 import type { Workout } from '../types/Workout'
 import * as WorkoutService from '../services/workoutService'
 
-/**
- * Reusable presentation hook for workout components.
- *
- * workouts: current workout list to display.
- * error: error message when an operation fails.
- * refreshWorkouts: reloads workouts from the service.
- * addWorkout: adds a validated workout.
- * removeWorkout: deletes a workout by ID.
- * renameWorkout: changes an existing workout name.
- */
 export function useWorkouts() {
-  const [workouts, setWorkouts] = useState<Workout[]>(
-    () => WorkoutService.fetchWorkouts()
-  )
-
+  const [workouts, setWorkouts] = useState<Workout[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
 
-  function refreshWorkouts() {
+  // Load workouts from the backend
+  async function refreshWorkouts() {
     try {
-      setWorkouts(WorkoutService.fetchWorkouts())
+      setLoading(true)
+
+      const data = await WorkoutService.fetchWorkouts()
+
+      setWorkouts(data)
       setError(null)
     } catch (problem) {
       setError(String(problem))
+    } finally {
+      setLoading(false)
     }
   }
 
+  // Load workouts when the component mounts
   useEffect(() => {
+    void refreshWorkouts()
+
     const unsubscribe = WorkoutService.subscribe(() => {
-      setWorkouts(WorkoutService.fetchWorkouts())
+      void refreshWorkouts()
     })
 
     return unsubscribe
   }, [])
 
-  function addWorkout(
+  // Add a new workout
+  async function addWorkout(
     name: string,
     videoUrl: string
-  ): boolean {
+  ): Promise<boolean> {
     try {
       setError(null)
-      return WorkoutService.addWorkout(name, videoUrl)
+
+      return await WorkoutService.addWorkout(
+        name,
+        videoUrl
+      )
     } catch (problem) {
       setError(String(problem))
       return false
     }
   }
 
-  function removeWorkout(id: number): void {
+  // Remove an existing workout
+  async function removeWorkout(
+    id: number
+  ): Promise<void> {
     try {
       setError(null)
-      WorkoutService.removeWorkout(id)
+
+      await WorkoutService.removeWorkout(id)
     } catch (problem) {
       setError(String(problem))
     }
   }
 
-  function renameWorkout(
+  // Rename an existing workout
+  async function renameWorkout(
     id: number,
     name: string
-  ): boolean {
+  ): Promise<boolean> {
     try {
       setError(null)
-      return WorkoutService.renameWorkout(id, name)
+
+      return await WorkoutService.renameWorkout(id, name)
     } catch (problem) {
       setError(String(problem))
       return false
@@ -75,6 +84,7 @@ export function useWorkouts() {
   return {
     workouts,
     error,
+    loading,
     refreshWorkouts,
     addWorkout,
     removeWorkout,
