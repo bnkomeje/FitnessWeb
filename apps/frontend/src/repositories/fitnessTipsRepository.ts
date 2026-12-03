@@ -1,6 +1,6 @@
 import type { FitnessTip } from '../types/FitnessTip'
 
-const API_URL = 'http://localhost:3000/api/v1/fitness-tips'
+const API_URL = `${import.meta.env.VITE_API_URL}/fitness-tips`
 
 export async function getFitnessTips(): Promise<FitnessTip[]> {
   const response = await fetch(API_URL)
