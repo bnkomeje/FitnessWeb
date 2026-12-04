@@ -40,6 +40,50 @@ The back-end service uses Prisma to communicate with the PostgreSQL database. Th
 
 With this integration, the front-end no longer relies on mock data. All workout records are stored in the PostgreSQL database and can still be accessed after refreshing the page or restarting the application.
 
+
+## Contribution - Taranpreet Singh
+
+- Created the Fitness Tips database model and migration.
+- Added API routes, services, controllers and validation.
+- Connected Fitness Tips to the database.
+- Tested adding, editing and deleting tips.
+- Tested data persistence after refreshing.
+- Reviewed Bosco's code and implemented his feedback.
+- Added Fitness Tips Swagger documentation.
+
+## Project Setup
+
+Install dependencies and start Docker:
+
+npm ci
+docker compose up -d
+
+Create `.env` in `apps/backend`:
+
+DATABASE_URL="postgresql://postgres:password@localhost:5433/fitnessweb?schema=public"
+PORT=3004
+
+Create `.env` in `apps/frontend`:
+
+VITE_API_URL=http://localhost:3004/api/v1
+
+Run the database migration, seed and backend:
+
+cd apps/backend
+npx prisma migrate dev
+npx prisma db seed
+npm start
+
+Start the frontend in another terminal from the project root:
+
+cd apps/frontend
+npm run dev
+
+Frontend: http://localhost:5173
+
+Swagger: http://localhost:3004/api-docs
+
+
 ## Technologies Used
 
 - React

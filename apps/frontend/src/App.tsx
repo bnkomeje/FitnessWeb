@@ -14,7 +14,6 @@ import GoalsPage from './pages/GoalsPage'
 
 function App() {
   const [completedWorkouts, setCompletedWorkouts] = useState(0)
-  const [goals, setGoals] = useState<string[]>([])
 
   return (
     <Routes>
@@ -56,15 +55,7 @@ function App() {
           element={<HelpPage />}
         />
 
-        <Route
-          path="goals"
-          element={
-            <GoalsPage
-              goals={goals}
-              setGoals={setGoals}
-            />
-          }
-        />
+        <Route path="goals" element={<GoalsPage />} />
       </Route>
     </Routes>
   )

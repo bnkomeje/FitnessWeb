@@ -1,4 +1,3 @@
-
 import { useFormInput } from '../hooks/useFormInput'
 import { useFitnessTips } from '../hooks/useFitnessTips'
 import FitnessTipsForm from '../components/fitness-tips-form/FitnessTipsForm'
@@ -17,7 +16,7 @@ function FitnessTipsPage({
   completedWorkouts,
   setCompletedWorkouts
 }: FitnessTipsPageProps) {
-  const { tips, addTip, updateTip, deleteTip } = useFitnessTips()
+  const { tips, error, addTip, updateTip, deleteTip } = useFitnessTips()
 
   const {
     value: newTip,
@@ -25,13 +24,24 @@ function FitnessTipsPage({
     clearValue
   } = useFormInput('')
 
-  /**
-   * Adds a new fitness tip
-   */
-  const handleAddTip = () => {
+  const handleAddTip = async () => {
     try {
-      addTip(newTip)
+      await addTip(newTip)
       clearValue()
+    } catch (error) {
+      if (error instanceof Error) {
+        alert(error.message)
+      }
+    }
+  }
+
+  const handleEditTip = async (id: number, text: string) => {
+  await updateTip(id, text)
+}
+
+  const handleDeleteTip = async (id: number) => {
+    try {
+      await deleteTip(id)
     } catch (error) {
       if (error instanceof Error) {
         alert(error.message)
@@ -59,13 +69,15 @@ function FitnessTipsPage({
         onAdd={handleAddTip}
       />
 
+      {error && <p role="alert">{error}</p>}
+
       <ul>
         {tips.map(tip => (
           <FitnessTipItem
             key={tip.id}
             tip={tip.text}
-            onEdit={(text) => updateTip(tip.id, text)}
-            onRemove={() => deleteTip(tip.id)}
+            onEdit={(text) => handleEditTip(tip.id, text)}
+            onRemove={() => handleDeleteTip(tip.id)}
           />
         ))}
       </ul>
