@@ -22,3 +22,8 @@ model FitnessTip {
   id   Int    @id @default(autoincrement())
   text String
 }
+
+model Goal {
+  id   Int    @id @default(autoincrement())
+  text String
+}
