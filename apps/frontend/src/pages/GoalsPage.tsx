@@ -1,34 +1,37 @@
 import { useState } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
+import { useGoals } from '../hooks/useGoals'
 
-type GoalsPageProps = {
-  goals: string[]
-  setGoals: Dispatch<SetStateAction<string[]>>
-}
-
-function GoalsPage({ goals, setGoals }: GoalsPageProps) {
+function GoalsPage() {
+  const { goals, error, addGoal, deleteGoal } = useGoals()
   const [newGoal, setNewGoal] = useState('')
 
-  function addGoal() {
-    const goal = newGoal.trim()
-
-    if (goal.length < 5) {
-      alert('Please enter a valid goal.')
-      return
+  async function handleAddGoal() {
+    try {
+      await addGoal(newGoal)
+      setNewGoal('')
+    } catch (error) {
+      if (error instanceof Error) {
+        alert(error.message)
+      }
     }
-
-    setGoals([...goals, goal])
-    setNewGoal('')
   }
 
-  function removeGoal(index: number) {
-    setGoals(goals.filter((_, i) => i !== index))
+  async function handleRemoveGoal(id: number) {
+    try {
+      await deleteGoal(id)
+    } catch (error) {
+      if (error instanceof Error) {
+        alert(error.message)
+      }
+    }
   }
 
   return (
     <section>
       <h2>My Fitness Goals</h2>
       <p>Create your own workout goals.</p>
+
+      {error && <p role="alert">{error}</p>}
 
       <input
         type="text"
@@ -37,13 +40,13 @@ function GoalsPage({ goals, setGoals }: GoalsPageProps) {
         onChange={(e) => setNewGoal(e.target.value)}
       />
 
-      <button onClick={addGoal}>Add Goal</button>
+      <button onClick={handleAddGoal}>Add Goal</button>
 
       <ul>
-        {goals.map((goal, index) => (
-          <li key={index}>
-            {goal}
-            <button onClick={() => removeGoal(index)}>
+        {goals.map((goal) => (
+          <li key={goal.id}>
+            {goal.text}
+            <button onClick={() => handleRemoveGoal(goal.id)}>
               Remove
             </button>
           </li>
