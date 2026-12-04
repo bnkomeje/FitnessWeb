@@ -4,6 +4,7 @@ import cors from "cors";
 import morgan from "morgan";
 import workoutRoutes from "./api/v1/routes/workoutRoutes";
 import fitnessTipRoutes from "./api/v1/routes/fitnessTipRoutes";
+import goalRoutes from "./api/v1/routes/goalRoutes";
 import { errorHandler } from "./api/v1/middleware/errorHandler";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./docs/swagger";
@@ -32,6 +33,7 @@ app.use(morgan("dev"));
 
 app.use("/api/v1/workouts", workoutRoutes);
 app.use("/api/v1/fitness-tips", fitnessTipRoutes);
+app.use("/api/v1/goals", goalRoutes);
 
 app.get("/", (req, res) => {
   res.send("FitnessWeb Backend is running!");
