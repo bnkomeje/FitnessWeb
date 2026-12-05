@@ -50,6 +50,17 @@ With this integration, the front-end no longer relies on mock data. All workout 
 - Tested data persistence after refreshing.
 - Reviewed Bosco's code and implemented his feedback.
 - Added Fitness Tips Swagger documentation.
+- Created the Goals database model and migration.
+- Added Goals API routes, validation and Swagger documentation.
+- Connected the Goals page to the database.
+- Fixed the issue where goals disappeared after refreshing.
+- Tested Workouts, Fitness Tips and Goals together.
+- Verified both frontend and backend builds.
+
+### Completed Kanban Items
+
+- #38 - Integrate Fitness Tips with PostgreSQL
+- #39 - Integrate Goals with PostgreSQL
 
 ## Project Setup
 
