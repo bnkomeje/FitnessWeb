@@ -33,7 +33,11 @@ app.use(express.json());
 app.use(morgan("dev"));
 
 app.use(express.json());
-app.use(morgan("dev"));
+/**
+ * Logs request methods, status codes and response times
+ * without exposing authentication tokens in URLs.
+ */
+app.use(morgan(":method :status :response-time ms"));
 /**
  * Checks incoming requests for Clerk session tokens.
  * Makes authentication information available to controllers.
