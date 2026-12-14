@@ -1,4 +1,4 @@
-import { useFormInput } from '../hooks/useFormInput'
+import { useAuth } from '@clerk/react'
 import { useFitnessTips } from '../hooks/useFitnessTips'
 import FitnessTipsForm from '../components/fitness-tips-form/FitnessTipsForm'
 import FitnessTipItem from '../components/fitness-tip-item/FitnessTipItem'
@@ -8,81 +8,64 @@ type FitnessTipsPageProps = {
   setCompletedWorkouts: React.Dispatch<React.SetStateAction<number>>
 }
 
-/**
- * Shows the fitness tips page
- * Uses hook, service and repository to manage tips
- */
-function FitnessTipsPage({
+/** Keeps the workout counter and resets saved tips and drafts when the session changes. */
+export default function FitnessTipsPage({
   completedWorkouts,
   setCompletedWorkouts
 }: FitnessTipsPageProps) {
-  const { tips, error, addTip, updateTip, deleteTip } = useFitnessTips()
-
-  const {
-    value: newTip,
-    setValue: setNewTip,
-    clearValue
-  } = useFormInput('')
-
-  const handleAddTip = async () => {
-    try {
-      await addTip(newTip)
-      clearValue()
-    } catch (error) {
-      if (error instanceof Error) {
-        alert(error.message)
-      }
-    }
-  }
-
-  const handleEditTip = async (id: number, text: string) => {
-  await updateTip(id, text)
-}
-
-  const handleDeleteTip = async (id: number) => {
-    try {
-      await deleteTip(id)
-    } catch (error) {
-      if (error instanceof Error) {
-        alert(error.message)
-      }
-    }
-  }
+  const { isLoaded, isSignedIn, sessionId, userId } = useAuth()
 
   return (
-    <main>
+    <section>
       <h1>Fitness Tips</h1>
       <p>Simple tips to help you stay active and healthy.</p>
-
       <p>Completed Workouts: {completedWorkouts}</p>
-
-      <button
-        type="button"
-        onClick={() => setCompletedWorkouts(completedWorkouts + 1)}
-      >
+      <button type="button" onClick={() => setCompletedWorkouts(count => count + 1)}>
         Add Completed Workout
       </button>
-
-      <FitnessTipsForm
-        newTip={newTip}
-        setNewTip={setNewTip}
-        onAdd={handleAddTip}
-      />
-
-      {error && <p role="alert">{error}</p>}
-
-      <ul>
-        {tips.map(tip => (
-          <FitnessTipItem
-            key={tip.id}
-            tip={tip.text}
-            onEdit={(text) => handleEditTip(tip.id, text)}
-            onRemove={() => handleDeleteTip(tip.id)}
-          />
-        ))}
-      </ul>
-    </main>
+      {isLoaded ? (
+        <TipLists
+          key={isSignedIn ? `${userId}-${sessionId}` : 'guest'}
+          signedIn={isSignedIn}
+        />
+      ) : <p role="status">Checking your session...</p>}
+    </section>
   )
 }
 
-export default FitnessTipsPage
+/** General tips are read-only. The backend filters personal tips by owner. */
+function TipLists({ signedIn }: { signedIn: boolean }) {
+  const { tips, error, loading, addTip, updateTip, deleteTip } = useFitnessTips()
+  if (loading) return <p role="status">Loading tips...</p>
+  if (error) return <p role="alert">{error}</p>
+
+  const general = tips.filter(tip => tip.userId === null)
+  const personal = tips.filter(tip => typeof tip.userId === 'number')
+
+  return (
+    <>
+      <h2>General Tips</h2>
+      {general.length === 0 && <p>No general tips yet.</p>}
+      <ul>
+        {general.map(tip => <li key={tip.id}><span>{tip.text}</span></li>)}
+      </ul>
+      {signedIn ? (
+        <>
+          <h2>My Tips</h2>
+          <FitnessTipsForm onAdd={addTip} />
+          {personal.length === 0 && <p>You haven't added any tips yet.</p>}
+          <ul>
+            {personal.map(tip => (
+              <FitnessTipItem
+                key={tip.id}
+                tip={tip.text}
+                onEdit={text => updateTip(tip.id, text)}
+                onRemove={() => deleteTip(tip.id)}
+              />
+            ))}
+          </ul>
+        </>
+      ) : <p>Log in or register to save your own tips.</p>}
+    </>
+  )
+}
