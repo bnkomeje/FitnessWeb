@@ -30,9 +30,6 @@ app.use(
 );
 
 app.use(express.json());
-app.use(morgan("dev"));
-
-app.use(express.json());
 /**
  * Logs request methods, status codes and response times
  * without exposing authentication tokens in URLs.
