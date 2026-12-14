@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { clerkMiddleware } from "@clerk/express";
 import express from "express";
 import cors from "cors";
 import morgan from "morgan";
@@ -30,6 +31,10 @@ app.use(
 
 app.use(express.json());
 app.use(morgan("dev"));
+
+app.use(express.json());
+app.use(morgan("dev"));
+app.use(clerkMiddleware());
 
 app.use("/api/v1/workouts", workoutRoutes);
 app.use("/api/v1/fitness-tips", fitnessTipRoutes);
