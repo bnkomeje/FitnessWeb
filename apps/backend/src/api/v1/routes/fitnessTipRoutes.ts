@@ -1,8 +1,6 @@
-
 import { Router } from "express";
 import * as fitnessTipController from "../controllers/fitnessTipController";
 import { validate } from "../middleware/validate";
-
 import {
   createFitnessTipSchema,
   updateFitnessTipSchema,
@@ -13,111 +11,185 @@ const router = Router();
 
 /**
  * @swagger
+ * components:
+ *   securitySchemes:
+ *     FitnessWebSession:
+ *       type: http
+ *       scheme: bearer
+ *       bearerFormat: JWT
+ *       description: Clerk session token for the signed-in user.
+ *   schemas:
+ *     FitnessTip:
+ *       type: object
+ *       required:
+ *       - id
+ *       - text
+ *       - userId
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 12
+ *         text:
+ *           type: string
+ *           example: Take a walk after lunch
+ *         userId:
+ *           type: integer
+ *           nullable: true
+ *           description: Database owner ID. General tips have a null owner.
+ *     FitnessTipInput:
+ *       type: object
+ *       additionalProperties: false
+ *       required:
+ *       - text
+ *       properties:
+ *         text:
+ *           type: string
+ *           minLength: 5
+ *           pattern: '[a-zA-Z]'
+ *           example: Take a walk after lunch
+ *           description: At least five characters after trimming, including a letter.
+ */
+
+/**
+ * @swagger
  * /fitness-tips:
  *   get:
- *     summary: Get all fitness tips
- *     tags: [Fitness Tips]
+ *     tags:
+ *     - Fitness Tips
+ *     summary: List general tips and any tips owned by the current user
+ *     security:
+ *     - FitnessWebSession: []
+ *     - {}
+ *     description: "Guests receive general tips only. A valid session also includes the current user\u2019s personal tips."
  *     responses:
- *       200:
- *         description: Fitness tips retrieved
- *       500:
- *         description: Server error
+ *       '200':
+ *         description: Visible tips
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/FitnessTip'
+ *       '500':
+ *         description: Internal server error
  */
-router.get("/", fitnessTipController.getAllFitnessTips);
+router.get(
+  "/",
+  fitnessTipController.getAllFitnessTips
+);
 
 /**
  * @swagger
  * /fitness-tips:
  *   post:
- *     summary: Add a fitness tip
- *     tags: [Fitness Tips]
+ *     tags:
+ *     - Fitness Tips
+ *     summary: Save a personal fitness tip
+ *     security:
+ *     - FitnessWebSession: []
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [text]
- *             properties:
- *               text:
- *                 type: string
- *                 minLength: 5
- *                 pattern: '[a-zA-Z]'
- *                 example: Stay hydrated
+ *             $ref: '#/components/schemas/FitnessTipInput'
  *     responses:
- *       201:
+ *       '201':
  *         description: Tip created
- *       400:
- *         description: Invalid input
- *       500:
- *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/FitnessTip'
+ *       '400':
+ *         description: Invalid input or ID
+ *       '401':
+ *         description: Login required
+ *       '500':
+ *         description: Internal server error
  */
-router.post("/", validate(createFitnessTipSchema),
-  fitnessTipController.createFitnessTip);
+router.post(
+  "/",
+  validate(createFitnessTipSchema),
+  fitnessTipController.createFitnessTip
+);
 
 /**
  * @swagger
  * /fitness-tips/{id}:
  *   put:
- *     summary: Update a fitness tip
- *     tags: [Fitness Tips]
+ *     tags:
+ *     - Fitness Tips
+ *     summary: Edit your own fitness tip
+ *     security:
+ *     - FitnessWebSession: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *           minimum: 1
+ *     - name: id
+ *       in: path
+ *       required: true
+ *       schema:
+ *         type: integer
+ *         minimum: 1
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required: [text]
- *             properties:
- *               text:
- *                 type: string
- *                 minLength: 5
- *                 pattern: '[a-zA-Z]'
- *                 example: Stretch before workouts
+ *             $ref: '#/components/schemas/FitnessTipInput'
  *     responses:
- *       200:
+ *       '200':
  *         description: Tip updated
- *       400:
- *         description: Invalid input
- *       404:
- *         description: Tip not found
- *       500:
- *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/FitnessTip'
+ *       '400':
+ *         description: Invalid input or ID
+ *       '401':
+ *         description: Login required
+ *       '404':
+ *         description: Tip does not exist or is not owned by this user
+ *       '500':
+ *         description: Internal server error
  */
-router.put("/:id", validate(fitnessTipIdSchema, "params"),
-  validate(updateFitnessTipSchema), fitnessTipController.updateFitnessTip);
+router.put(
+  "/:id",
+  validate(fitnessTipIdSchema, "params"),
+  validate(updateFitnessTipSchema),
+  fitnessTipController.updateFitnessTip
+);
 
 /**
  * @swagger
  * /fitness-tips/{id}:
  *   delete:
- *     summary: Delete a fitness tip
- *     tags: [Fitness Tips]
+ *     tags:
+ *     - Fitness Tips
+ *     summary: Remove your own fitness tip
+ *     security:
+ *     - FitnessWebSession: []
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: integer
- *           minimum: 1
+ *     - name: id
+ *       in: path
+ *       required: true
+ *       schema:
+ *         type: integer
+ *         minimum: 1
  *     responses:
- *       204:
- *         description: Tip deleted
- *       400:
- *         description: Invalid ID
- *       404:
- *         description: Tip not found
- *       500:
- *         description: Server error
+ *       '204':
+ *         description: Tip removed
+ *       '400':
+ *         description: Invalid input or ID
+ *       '401':
+ *         description: Login required
+ *       '404':
+ *         description: Tip does not exist or is not owned by this user
+ *       '500':
+ *         description: Internal server error
  */
-router.delete("/:id", validate(fitnessTipIdSchema, "params"),
-  fitnessTipController.deleteFitnessTip);
+router.delete(
+  "/:id",
+  validate(fitnessTipIdSchema, "params"),
+  fitnessTipController.deleteFitnessTip
+);
 
 export default router;
