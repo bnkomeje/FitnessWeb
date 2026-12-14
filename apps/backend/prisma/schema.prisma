@@ -18,6 +18,9 @@ model Workout {
   name     String
   videoUrl String @default("")
 }
+
+/// Stores general and personal fitness tips.
+/// Personal tips are connected to their owner's user ID.
 model FitnessTip {
   id     Int     @id @default(autoincrement())
   text   String
@@ -32,6 +35,8 @@ model Goal {
   text String
 }
 
+/// Stores application users and connects them to Clerk accounts.
+/// Authentication and passwords are managed by Clerk.
 model User {
   id          Int          @id @default(autoincrement())
   clerkId     String       @unique

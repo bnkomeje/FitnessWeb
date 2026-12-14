@@ -711,6 +711,7 @@ footer p {
   transition: 0.2s;
 }
 
+/* Authentication buttons matching the FitnessWeb theme */
 .login-btn {
   background: transparent;
   color: #c6ff4d;

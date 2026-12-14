@@ -34,6 +34,11 @@ app.use(morgan("dev"));
 
 app.use(express.json());
 app.use(morgan("dev"));
+/**
+ * Checks incoming requests for Clerk session tokens.
+ * Makes authentication information available to controllers.
+ * Individual endpoints decide whether login is required.
+ */
 app.use(clerkMiddleware());
 
 app.use("/api/v1/workouts", workoutRoutes);

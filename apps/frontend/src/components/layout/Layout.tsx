@@ -1,6 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react'
 
+/**
+ * Displays the shared navigation, page content and footer.
+ * Guests can register or log in.
+ * Signed-in users can manage their account and log out.
+ *
+ * @returns The main application layout.
+ */
 function Layout() {
   return (
     <>
