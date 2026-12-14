@@ -19,16 +19,22 @@ model Workout {
   videoUrl String @default("")
 }
 model FitnessTip {
-  id   Int    @id @default(autoincrement())
-  text String
+  id     Int     @id @default(autoincrement())
+  text   String
+  userId Int?
+  user   User?   @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model Goal {
   id   Int    @id @default(autoincrement())
   text String
 }
+
 model User {
-  id        Int      @id @default(autoincrement())
-  clerkId   String   @unique
-  createdAt DateTime @default(now())
+  id          Int          @id @default(autoincrement())
+  clerkId     String       @unique
+  createdAt   DateTime     @default(now())
+  fitnessTips FitnessTip[]
 }
