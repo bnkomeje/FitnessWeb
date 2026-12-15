@@ -1,7 +1,9 @@
-
 import { useMemo } from 'react'
+
 import { useSearch } from '../hooks/useSearch'
+
 import { useWorkouts } from '../hooks/useWorkouts'
+
 import * as WorkoutService from '../services/workoutService'
 
 function SearchPage() {
@@ -28,6 +30,7 @@ function SearchPage() {
 
   return (
     <main className="search-page">
+
       <h1>Search Workouts</h1>
 
       <input
@@ -56,7 +59,7 @@ function SearchPage() {
 
       {loading ? (
         <p>Loading workouts...</p>
-      ) : (
+      ) : workoutError ? null : (
         <>
           <p>
             Workouts found: {filteredWorkouts.length}
@@ -66,6 +69,10 @@ function SearchPage() {
             filteredWorkouts.map(workout => (
               <p key={workout.id}>
                 🏋️ {workout.name}
+
+                {workout.isPersonal
+                  ? ' (Personal)'
+                  : ' (Shared)'}
               </p>
             ))
           ) : (
@@ -73,6 +80,7 @@ function SearchPage() {
           )}
         </>
       )}
+
     </main>
   )
 }

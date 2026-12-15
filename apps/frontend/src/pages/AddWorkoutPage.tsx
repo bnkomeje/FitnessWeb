@@ -1,22 +1,35 @@
 import { useState } from "react";
+
 import { useNavigate } from "react-router-dom";
+
 import { useWorkouts } from "../hooks/useWorkouts";
 
 export default function AddWorkoutPage() {
   const navigate = useNavigate();
-  const { addWorkout } = useWorkouts();
+
+  const {
+    addWorkout,
+    error: saveError
+  } = useWorkouts(false);
 
   const [name, setName] = useState("");
-  const [videoUrl, setVideoUrl] = useState("");
-  const [error, setError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const [videoUrl, setVideoUrl] = useState("");
+
+  const [error, setError] = useState("");
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
+
+  const handleSubmit = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
+
     setError("");
 
-    if (!name.trim()) {
-      setError("Please enter a workout name.");
+    if (name.trim().length < 4) {
+      setError("Use at least four characters.");
       return;
     }
 
@@ -30,11 +43,11 @@ export default function AddWorkoutPage() {
 
       if (added) {
         navigate("/workouts");
-      } else {
-        setError("Failed to add workout.");
       }
+
     } catch {
       setError("Unable to connect to the backend.");
+
     } finally {
       setIsSubmitting(false);
     }
@@ -42,38 +55,59 @@ export default function AddWorkoutPage() {
 
   return (
     <div className="add-workout-page">
+
       <h1>Add Workout</h1>
 
+      <p>
+        Only you can see this workout in FitnessWeb.
+      </p>
+
       <form onSubmit={handleSubmit}>
+
         <div>
-          <label htmlFor="name">Workout Name</label>
+          <label htmlFor="name">
+            Workout Name
+          </label>
 
           <input
             id="name"
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => setName(e.target.value)}
             placeholder="Enter workout name"
             required
           />
         </div>
 
         <div>
-          <label htmlFor="videoUrl">Video URL</label>
+          <label htmlFor="videoUrl">
+            Video URL
+          </label>
 
           <input
             id="videoUrl"
             type="text"
             value={videoUrl}
-            onChange={(e) => setVideoUrl(e.target.value)}
+            onChange={e =>
+              setVideoUrl(e.target.value)
+            }
             placeholder="Enter YouTube video URL"
           />
         </div>
 
-        {error && <p style={{ color: "red" }}>{error}</p>}
+        {(error || saveError) && (
+          <p role="alert">
+            {error || saveError}
+          </p>
+        )}
 
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Adding Workout..." : "Add Workout"}
+        <button
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting
+            ? "Adding Workout..."
+            : "Add Workout"}
         </button>
 
         <button
@@ -82,6 +116,7 @@ export default function AddWorkoutPage() {
         >
           Cancel
         </button>
+
       </form>
     </div>
   );
