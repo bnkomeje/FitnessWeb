@@ -1,75 +1,173 @@
-import { Request, Response, NextFunction } from "express";
-import * as workoutService from "../services/workoutService";
+import { getAuth } from "@clerk/express";
+import type { RequestHandler } from "express";
 
-export const getAllWorkouts = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
+import { getOrCreateUser } from "../services/userService";
+import * as workouts from "../services/workoutService";
+
+/**
+ * Identifies the current user through Clerk.
+ * Guests can only retrieve shared workouts.
+ */
+export const identifyViewer: RequestHandler = async (
+  req,
+  res,
+  next
 ) => {
   try {
-    const workouts = await workoutService.getAllWorkouts();
-    res.status(200).json(workouts);
+    res.set("Cache-Control", "private, no-store");
+
+    const { userId } = getAuth(req);
+
+    if (
+      !userId &&
+      (
+        req.headers.authorization ||
+        !["GET", "HEAD"].includes(req.method)
+      )
+    ) {
+      res.status(401).json({
+        message: "Sign in to manage workouts."
+      });
+
+      return;
+    }
+
+    res.locals.viewerId = userId
+      ? (await getOrCreateUser(userId)).id
+      : null;
+
+    next();
+
   } catch (error) {
     next(error);
   }
 };
 
-export const getWorkoutById = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
+const missing = {
+  message: "Workout not found"
+};
+
+/**
+ * Retrieves available workouts.
+ */
+export const getAllWorkouts: RequestHandler = async (
+  _req,
+  res,
+  next
+) => {
+  try {
+    const data = await workouts.getAllWorkouts(
+      res.locals.viewerId
+    );
+
+    res.status(200).json(data);
+
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Retrieves a single accessible workout.
+ */
+export const getWorkoutById: RequestHandler = async (
+  req,
+  res,
+  next
 ) => {
   try {
     const id = Number(req.params.id);
-    const workout = await workoutService.getWorkoutById(id);
+
+    const workout = await workouts.getWorkoutById(
+      id,
+      res.locals.viewerId
+    );
 
     if (!workout) {
-      res.status(404).json({ message: "Workout not found" });
+      res.status(404).json(missing);
       return;
     }
 
     res.status(200).json(workout);
+
   } catch (error) {
     next(error);
   }
 };
 
-export const createWorkout = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
+/**
+ * Creates a personal workout.
+ */
+export const createWorkout: RequestHandler = async (
+  req,
+  res,
+  next
 ) => {
   try {
-    const workout = await workoutService.createWorkout(req.body);
+    const workout = await workouts.createWorkout(
+      res.locals.viewerId,
+      req.body
+    );
+
     res.status(201).json(workout);
+
   } catch (error) {
     next(error);
   }
 };
 
-export const updateWorkout = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
+/**
+ * Updates a personal workout.
+ */
+export const updateWorkout: RequestHandler = async (
+  req,
+  res,
+  next
 ) => {
   try {
     const id = Number(req.params.id);
-    const workout = await workoutService.updateWorkout(id, req.body);
+
+    const workout = await workouts.updateWorkout(
+      id,
+      res.locals.viewerId,
+      req.body
+    );
+
+    if (!workout) {
+      res.status(404).json(missing);
+      return;
+    }
+
     res.status(200).json(workout);
+
   } catch (error) {
     next(error);
   }
 };
 
-export const deleteWorkout = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
+/**
+ * Deletes a personal workout.
+ */
+export const deleteWorkout: RequestHandler = async (
+  req,
+  res,
+  next
 ) => {
   try {
     const id = Number(req.params.id);
-    await workoutService.deleteWorkout(id);
+
+    const removed = await workouts.deleteWorkout(
+      id,
+      res.locals.viewerId
+    );
+
+    if (!removed) {
+      res.status(404).json(missing);
+      return;
+    }
+
     res.status(204).send();
+
   } catch (error) {
     next(error);
   }

@@ -10,6 +10,7 @@ import {
 } from "../validations/workoutValidation";
 
 const router = Router();
+router.use(workoutController.identifyViewer);
 
 /**
  * @swagger
