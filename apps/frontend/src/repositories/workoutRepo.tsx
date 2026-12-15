@@ -1,118 +1,128 @@
-
 import type { Workout } from '../types/Workout'
 
-const API_URL = `${import.meta.env.VITE_API_URL}/workouts`
+const API_URL =
+  `${import.meta.env.VITE_API_URL}/workouts`
 
-const listeners = new Set<() => void>()
-
-function notifyListeners(): void {
-  listeners.forEach(listener => listener())
-}
-
-export function subscribe(
-  listener: () => void
-): () => void {
-  listeners.add(listener)
-
-  return () => {
-    listeners.delete(listener)
+/**
+ * Sends requests to the workout API.
+ * Authenticated requests include a Clerk token.
+ */
+async function request(
+  token: string | null,
+  method: string,
+  path = '',
+  body?: object
+) {
+  if (!token && method !== 'GET') {
+    throw new Error('Sign in to manage workouts.')
   }
-}
 
-// GET all workouts
-export async function fetchWorkouts(): Promise<Workout[]> {
-  const response = await fetch(API_URL)
+  const headers = new Headers()
+
+  if (token) {
+    headers.set(
+      'Authorization',
+      `Bearer ${token}`
+    )
+  }
+
+  if (body) {
+    headers.set(
+      'Content-Type',
+      'application/json'
+    )
+  }
+
+  const response = await fetch(
+    API_URL + path,
+    {
+      method,
+      headers,
+      body: body && JSON.stringify(body),
+      cache: 'no-store'
+    }
+  )
 
   if (!response.ok) {
-    throw new Error('Failed to fetch workouts')
+    if (response.status === 401) {
+      throw new Error('Please sign in again.')
+    }
+
+    if (response.status === 404) {
+      throw new Error('Workout no longer available.')
+    }
+
+    if (response.status === 400) {
+      throw new Error(
+        'Use at least four characters and a valid video URL or leave the URL blank.'
+      )
+    }
+
+    throw new Error(
+      'Workout request failed. Please try again.'
+    )
   }
+
+  return response
+}
+
+/**
+ * Retrieves shared and personal workouts.
+ */
+export async function fetchWorkouts(
+  token: string | null
+): Promise<Workout[]> {
+
+  const response = await request(
+    token,
+    'GET'
+  )
 
   return response.json()
 }
 
-// GET workout by ID
-export async function getWorkoutById(
-  id: number
-): Promise<Workout | undefined> {
-  const response = await fetch(`${API_URL}/${id}`)
-
-  if (response.status === 404) {
-    return undefined
-  }
-
-  if (!response.ok) {
-    throw new Error('Failed to fetch workout')
-  }
-
-  return response.json()
-}
-
-// POST new workout
+/**
+ * Creates a personal workout.
+ */
 export async function createWorkout(
-  workout: Omit<Workout, 'id'>
-): Promise<Workout> {
-  const response = await fetch(API_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(workout)
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to create workout')
-  }
-
-  const newWorkout = await response.json()
-
-  notifyListeners()
-
-  return newWorkout
+  token: string,
+  name: string,
+  videoUrl: string
+) {
+  await request(
+    token,
+    'POST',
+    '',
+    { name, videoUrl }
+  )
 }
 
-// PUT update workout
+/**
+ * Updates an existing personal workout.
+ */
 export async function updateWorkout(
-  workout: Workout
-): Promise<Workout> {
-  const response = await fetch(
-    `${API_URL}/${workout.id}`,
-    {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        name: workout.name,
-        videoUrl: workout.videoUrl
-      })
-    }
+  token: string,
+  id: number,
+  name: string
+) {
+  await request(
+    token,
+    'PUT',
+    `/${id}`,
+    { name }
   )
-
-  if (!response.ok) {
-    throw new Error('Failed to update workout')
-  }
-
-  const updatedWorkout = await response.json()
-
-  notifyListeners()
-
-  return updatedWorkout
 }
 
-// DELETE workout
+/**
+ * Deletes a personal workout.
+ */
 export async function deleteWorkout(
+  token: string,
   id: number
-): Promise<void> {
-  const response = await fetch(
-    `${API_URL}/${id}`,
-    {
-      method: 'DELETE'
-    }
+) {
+  await request(
+    token,
+    'DELETE',
+    `/${id}`
   )
-
-  if (!response.ok) {
-    throw new Error('Failed to delete workout')
-  }
-
-  notifyListeners()
 }
