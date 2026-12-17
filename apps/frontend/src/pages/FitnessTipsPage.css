@@ -145,7 +145,6 @@
   cursor: pointer;
 }
 
-.tips-counter button,
 .tips-personal li button + button {
   color: var(--lime);
   border-color: #779f49;
@@ -198,4 +197,31 @@
   .site-header:has(+ main .tips-page) {
     position: static;
   }
+}
+
+/* Labels help users distinguish personal and general tips. */
+.tip-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+
+.personal-badge {
+  background: #b6ff3b;
+  color: #10150d;
+}
+
+.general-badge {
+  background: #293746;
+  color: #bddcff;
+}
+
+/* Allow guests to log in directly from the tips page. */
+.tips-page .tips-login {
+  margin-top: 20px;
 }
