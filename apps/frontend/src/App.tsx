@@ -1,6 +1,16 @@
-
 import { useState } from 'react'
-import { Routes, Route } from 'react-router-dom'
+
+import {
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom'
+
+import {
+  Show,
+  useAuth
+} from '@clerk/react'
+
 import './App.css'
 
 import Layout from './components/layout/Layout'
@@ -13,12 +23,46 @@ import FitnessTipsPage from './pages/FitnessTipsPage'
 import GoalsPage from './pages/GoalsPage'
 
 function App() {
-  const [completedWorkouts, setCompletedWorkouts] = useState(0)
+  const {
+    isLoaded,
+    sessionId,
+    userId
+  } = useAuth()
+
+  if (!isLoaded) {
+    return (
+      <p role="status">
+        Loading FitnessWeb...
+      </p>
+    )
+  }
+
+  return (
+    <SessionRoutes
+      key={JSON.stringify([sessionId, userId])}
+    />
+  )
+}
+
+/**
+ * Clears previous session information when
+ * the authenticated user changes.
+ */
+function SessionRoutes() {
+  const [
+    completedWorkouts,
+    setCompletedWorkouts
+  ] = useState(0)
 
   return (
     <Routes>
+
       <Route path="/" element={<Layout />}>
-        <Route index element={<Home />} />
+
+        <Route
+          index
+          element={<Home />}
+        />
 
         <Route
           path="search"
@@ -47,7 +91,19 @@ function App() {
 
         <Route
           path="add-workout"
-          element={<AddWorkoutPage />}
+          element={
+            <Show
+              when="signed-in"
+              fallback={
+                <Navigate
+                  to="/workouts"
+                  replace
+                />
+              }
+            >
+              <AddWorkoutPage />
+            </Show>
+          }
         />
 
         <Route
@@ -55,8 +111,13 @@ function App() {
           element={<HelpPage />}
         />
 
-        <Route path="goals" element={<GoalsPage />} />
+        <Route
+          path="goals"
+          element={<GoalsPage />}
+        />
+
       </Route>
+
     </Routes>
   )
 }

@@ -1,47 +1,91 @@
-# FitnessWeb
+# FitnessWeb - Sprint 5
 
-FitnessWeb is a fitness application designed to help users explore workouts, set fitness goals, and access useful fitness information.
+## About the Project
 
-## Project Team
+In Sprint 5, we added user authentication using Clerk. Users can register, log in and log out. Guests can view general fitness tips, while logged-in users can manage their own personal tips.
 
-### Team Name
+## Contribution - Taranpreet Singh
 
-Flames
+- Set up Clerk authentication on the frontend and backend.
+- Added login, registration and logout.
+- Created the User model and database migrations.
+- Connected fitness tips to logged-in users.
+- Added session tokens to API requests.
+- Added ownership checks for personal fitness tips.
+- Improved the Fitness Tips page design.
+- Added JSDoc comments based on Sprint 4 feedback.
+- Updated Swagger documentation.
+- Tested authentication and personal tips using two accounts.
+- Tested both frontend and backend builds.
 
-### Team Members
+## Local Setup
 
-- Bosco Nkomeje
+Install Node.js and start Docker Desktop.
+
+Create a Clerk application with email login enabled.
+
+Create `.env` in `apps/backend`:
+
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5433/fitnessweb?schema=public"
+PORT=3004
+FRONTEND_URL=http://localhost:5173
+CLERK_PUBLISHABLE_KEY=your_publishable_key
+CLERK_SECRET_KEY=your_secret_key
+```
+
+Create `.env` in `apps/frontend`:
+
+```env
+VITE_API_URL=http://localhost:3004/api/v1
+VITE_CLERK_PUBLISHABLE_KEY=your_publishable_key
+```
+
+Replace the Clerk keys with your actual keys.
+
+Install dependencies and start Docker:
+
+```bash
+npm ci
+docker compose up -d
+```
+
+Run database migrations, seed and start the backend:
+
+```bash
+cd apps/backend
+npx prisma migrate deploy
+npx prisma generate
+npx prisma db seed
+npm start
+```
+
+Start the frontend in another terminal from the project root:
+
+```bash
+cd apps/frontend
+npm run dev
+```
+
+Frontend: http://localhost:5173
+
+Backend: http://localhost:3004
+
+Swagger: http://localhost:3004/api-docs
+
+## Technologies Used
+
+- React
+- TypeScript
+- Express
+- Node.js
+- PostgreSQL
+- Prisma
+- Docker
+- Clerk
+- Swagger
+
+## Team Members
+
+- Bosco Ndinda Nkomeje
 - Taranpreet Singh
-
-## Project General Description
-
-FitnessWeb provides users with fitness-related information and tools to help them organize and improve their fitness activities.
-
-### User Stories
-
-- As a user, I want to view different workouts so that I can choose exercises that fit my fitness needs.
-- As a user, I want to set fitness goals so that I can keep track of what I want to achieve.
-- As a user, I want to view fitness tips so that I can learn ways to improve my fitness routine.
-- As a user, I want to view fitness equipment so that I can learn what equipment can be used for different exercises.
-
-### team members contribution
-
-#### 1. Bosco Nkomeje
-created Github repository and set up project structure
-created project README.md
-deplyed fitnessWeb to vercel
-worked on 2 commponents namely fitness workout and fitness goals.
-
-#### 2. Taranpreet Singh 
-Worked on the fitness tips component.
-crated app styles and css
-worked on STyleguide document
-shared kanban roles.
-
-**Sprint 2**
-- Created the Fitness Tips feature page.
-- Created a form component to add fitness tips.
-- Added functionality to add and remove fitness tips.
-- Connected the Fitness Tips page to the navigation.
-- Added shared state between the Fitness Tips and Workouts pages.
-- Updated the Help page with Fitness Tips instructions.

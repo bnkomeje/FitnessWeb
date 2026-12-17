@@ -1,41 +1,128 @@
 import prisma from "../../../config/prisma";
+import type { Workout } from "@prisma/client";
 
-export const getAllWorkouts = async () => {
-  return await prisma.workout.findMany({
-    orderBy: { id: "asc" }
+type Input = Pick<Workout, "name"> &
+  Partial<Pick<Workout, "videoUrl">>;
+
+/**
+ * Returns shared workouts and workouts
+ * belonging to the logged-in user.
+ */
+function visible(userId: number | null) {
+  return {
+    OR: [
+      { userId: null },
+      { userId }
+    ]
+  };
+}
+
+/**
+ * Prepares workout information for the frontend
+ * without exposing database user IDs.
+ */
+function present({
+  id,
+  name,
+  videoUrl,
+  userId
+}: Workout) {
+  return {
+    id,
+    name,
+    videoUrl,
+    isPersonal: userId !== null
+  };
+}
+
+/**
+ * Retrieves workouts available to the current user.
+ */
+export async function getAllWorkouts(
+  userId: number | null
+) {
+  const rows = await prisma.workout.findMany({
+    where: visible(userId),
+
+    orderBy: {
+      id: "asc"
+    }
   });
-};
 
-export const getWorkoutById = async (id: number) => {
-  return await prisma.workout.findUnique({
-    where: { id }
-  });
-};
+  return rows.map(present);
+}
 
-export const createWorkout = async (data: {
-  name: string;
-  videoUrl?: string;
-}) => {
-  return await prisma.workout.create({
-    data
-  });
-};
-
-export const updateWorkout = async (
+/**
+ * Retrieves an accessible workout by ID.
+ */
+export async function getWorkoutById(
   id: number,
-  data: {
-    name?: string;
-    videoUrl?: string;
-  }
-) => {
-  return await prisma.workout.update({
-    where: { id },
-    data
+  userId: number | null
+) {
+  const row = await prisma.workout.findFirst({
+    where: {
+      id,
+      ...visible(userId)
+    }
   });
-};
 
-export const deleteWorkout = async (id: number) => {
-  return await prisma.workout.delete({
-    where: { id }
+  return row && present(row);
+}
+
+/**
+ * Creates a personal workout.
+ */
+export async function createWorkout(
+  userId: number,
+  { name, videoUrl }: Input
+) {
+  const workout = await prisma.workout.create({
+    data: {
+      name,
+      videoUrl,
+      userId
+    }
   });
-};
+
+  return present(workout);
+}
+
+/**
+ * Updates a workout owned by the current user.
+ */
+export async function updateWorkout(
+  id: number,
+  userId: number,
+  { name, videoUrl }: Partial<Input>
+) {
+  const [row] = await prisma.workout.updateManyAndReturn({
+    where: {
+      id,
+      userId
+    },
+
+    data: {
+      name,
+      videoUrl
+    }
+  });
+
+  return row && present(row);
+}
+
+/**
+ * Deletes a workout owned by the current user.
+ */
+export async function deleteWorkout(
+  id: number,
+  userId: number
+) {
+  const result = await prisma.workout.deleteMany({
+    where: {
+      id,
+      userId
+    }
+  });
+
+  return result.count === 1;
+}
