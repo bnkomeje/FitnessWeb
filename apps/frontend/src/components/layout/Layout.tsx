@@ -1,5 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { Show, SignInButton, SignUpButton, UserButton } from '@clerk/react'
 
+/**
+ * Displays the shared navigation, page content and footer.
+ * Guests can register or log in.
+ * Signed-in users can manage their account and log out.
+ *
+ * @returns The main application layout.
+ */
 function Layout() {
   return (
     <>
@@ -15,8 +23,20 @@ function Layout() {
             <NavLink to="/workouts">Workouts</NavLink>
             <NavLink to="/goals">Goals</NavLink>
             <NavLink to="/fitness-tips">Fitness tips</NavLink>
-            <NavLink to="/">Login</NavLink>
-            <NavLink to="/help">Help</NavLink>
+            <Show when="signed-out">
+            <SignInButton mode="modal">
+              <button className="login-btn">Login</button>
+            </SignInButton>
+
+            <SignUpButton mode="modal">
+              <button className="register-btn">Register</button>
+            </SignUpButton>
+          </Show>
+
+          <Show when="signed-in">
+            <UserButton />
+          </Show>
+                      <NavLink to="/help">Help</NavLink>
           </nav>
         </div>
       </header>

@@ -18,12 +18,29 @@ model Workout {
   name     String
   videoUrl String @default("")
 }
+
+/// Stores general and personal fitness tips.
+/// Personal tips are connected to their owner's user ID.
 model FitnessTip {
-  id   Int    @id @default(autoincrement())
-  text String
+  id     Int     @id @default(autoincrement())
+  text   String
+  userId Int?
+/// Prevents personal tips from becoming public when a user is deleted.
+user User? @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
 }
 
 model Goal {
   id   Int    @id @default(autoincrement())
   text String
+}
+
+/// Stores application users and connects them to Clerk accounts.
+/// Authentication and passwords are managed by Clerk.
+model User {
+  id          Int          @id @default(autoincrement())
+  clerkId     String       @unique
+  createdAt   DateTime     @default(now())
+  fitnessTips FitnessTip[]
 }

@@ -1,4 +1,3 @@
-import type { FitnessTip } from '../types/FitnessTip'
 import {
   getFitnessTips,
   addFitnessTip,
@@ -6,43 +5,31 @@ import {
   deleteFitnessTip
 } from '../repositories/fitnessTipsRepository'
 
-/**
- * Checks if a fitness tip is valid
- */
+/** Applies the same length and letter checks as the backend. */
 export function validateFitnessTip(input: string): string {
   const tip = input.trim()
-
   if (tip.length < 5 || !/[a-zA-Z]/.test(tip)) {
-    throw new Error('Please enter a fitness tip (at least 5 characters)')
+    throw new Error('Enter at least 5 characters including a letter.')
   }
-
   return tip
 }
 
-/**
- * Gets all fitness tips
- */
-export async function loadFitnessTips(): Promise<FitnessTip[]> {
-  return getFitnessTips()
+/** Loads the tips visible to the current visitor. */
+export function loadFitnessTips(token: string | null = null) {
+  return getFitnessTips(token)
 }
 
-/**
- * Adds a valid fitness tip
- */
-export async function createFitnessTip(text: string): Promise<FitnessTip> {
-  return addFitnessTip(validateFitnessTip(text))
+/** Checks a new tip before saving it to this account. */
+export function createFitnessTip(text: string, token: string) {
+  return addFitnessTip(validateFitnessTip(text), token)
 }
 
-/**
- * Updates a fitness tip
- */
-export async function editFitnessTip(id: number, text: string): Promise<void> {
-  await updateFitnessTip(id, validateFitnessTip(text))
+/** Checks the edited text before replacing the saved tip. */
+export function editFitnessTip(id: number, text: string, token: string) {
+  return updateFitnessTip(id, validateFitnessTip(text), token)
 }
 
-/**
- * Removes a fitness tip
- */
-export async function removeFitnessTip(id: number): Promise<void> {
-  await deleteFitnessTip(id)
+/** Requests deletion using the signed-in user's token. */
+export function removeFitnessTip(id: number, token: string) {
+  return deleteFitnessTip(id, token)
 }
