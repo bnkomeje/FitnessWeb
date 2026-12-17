@@ -1,23 +1,27 @@
-
 import type { Dispatch, SetStateAction } from 'react'
 import type { Workout } from '../../types/Workout'
-import { useWorkouts } from '../../hooks/useWorkouts'
 
 type WorkoutSectionProps = {
   workouts: Workout[]
+
+  removeWorkout: (
+    id: number
+  ) => Promise<boolean>
+
+  renameWorkout: (
+    id: number,
+    name: string
+  ) => Promise<boolean>
+
   setCompletedWorkouts: Dispatch<SetStateAction<number>>
 }
 
 function WorkoutSection({
   workouts,
+  removeWorkout,
+  renameWorkout,
   setCompletedWorkouts
 }: WorkoutSectionProps) {
-
-  const {
-    removeWorkout,
-    renameWorkout,
-    error
-  } = useWorkouts()
 
   // Complete a workout
   function completeWorkout() {
@@ -38,7 +42,7 @@ function WorkoutSection({
       return
     }
 
-    await renameWorkout(id, newName)
+    await renameWorkout(id, newName.trim())
   }
 
   // Delete a workout
@@ -94,10 +98,6 @@ function WorkoutSection({
     <section className="workout-section">
       <h2>Your Workouts</h2>
 
-      {error && (
-        <p role="alert">{error}</p>
-      )}
-
       <p>Choose from your available workouts.</p>
 
       <div className="workout-table-wrapper">
@@ -113,7 +113,15 @@ function WorkoutSection({
           <tbody>
             {workouts.map(workout => (
               <tr key={workout.id}>
-                <td>{workout.name}</td>
+                <td>
+                  {workout.name}
+
+                  <small>
+                    {workout.isPersonal
+                      ? ' (Personal)'
+                      : ' (Shared)'}
+                  </small>
+                </td>
 
                 <td>
                   {getYouTubeEmbedUrl(workout.videoUrl)
@@ -131,26 +139,30 @@ function WorkoutSection({
                       ✅ Complete
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleEdit(
-                          workout.id,
-                          workout.name
-                        )
-                      }
-                    >
-                      ✏️ Edit
-                    </button>
+                    {workout.isPersonal && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleEdit(
+                              workout.id,
+                              workout.name
+                            )
+                          }
+                        >
+                          ✏️ Edit
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleDelete(workout.id)
-                      }
-                    >
-                      🗑️ Remove
-                    </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleDelete(workout.id)
+                          }
+                        >
+                          🗑️ Remove
+                        </button>
+                      </>
+                    )}
 
                   </div>
                 </td>

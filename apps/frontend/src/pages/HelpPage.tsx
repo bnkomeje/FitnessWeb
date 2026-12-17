@@ -49,6 +49,27 @@ function HelpPage() {
           
         </p>
 
+        <p>
+  Guests can view shared workouts, search for exercises
+  and watch available workout videos.
+</p>
+
+<p>
+  Sign in to create personal workouts by entering
+  a workout name and an optional exercise video URL.
+</p>
+
+<p>
+  Personal workouts are only visible to the user
+  who created them.
+</p>
+
+<p>
+  You can edit or remove your own personal workouts.
+  Shared workouts are available to everyone and
+  cannot be modified.
+</p>
+
       </div>
 
     </main>
